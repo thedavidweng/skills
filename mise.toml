@@ -1,0 +1,47 @@
+[tools]
+hk = "2.11.0"
+"aqua:jdx/jactionlint" = "2.6.0"
+zizmor = "1.31.1"
+
+[hooks]
+postinstall = "hk install --mise"
+
+[tasks.lint-scripts]
+run = "find . -name '*.sh' -not -path './.git/*' -exec shellcheck -S warning {} +"
+
+[tasks.validate-plugin]
+run = '''
+python3 - <<'PY'
+import json
+import os
+
+with open(".claude-plugin/plugin.json", "r", encoding="utf-8") as fh:
+    data = json.load(fh)
+for skill_dir in data["skills"]:
+    skill_md = os.path.join(skill_dir, "SKILL.md")
+    if not os.path.isfile(skill_md):
+        raise SystemExit(f"Missing {skill_md}")
+PY
+'''
+
+[tasks.lint-workflows]
+run = """
+jactionlint --profile default .github/workflows/*.yml
+zizmor --no-online-audits .github/workflows
+"""
+
+[tasks.conventions]
+run = '''
+for f in CLAUDE.md GEMINI.md .cursorrules .windsurfrules .clinerules CONTEXT.md; do
+  if [ -e "$f" ]; then echo "forbidden agent/legacy file: $f (use AGENTS.md)"; exit 1; fi
+done
+hits=$(git grep -nE '(/Users|/home)/[a-zA-Z0-9._-]+/' 2>/dev/null || true)
+if [ -n "$hits" ]; then
+  echo "machine-specific user path detected:"
+  echo "$hits"
+  exit 1
+fi
+'''
+
+[tasks.gate]
+run = ["mise run lint-scripts ::: validate-plugin ::: lint-workflows ::: conventions"]
