@@ -1,4 +1,5 @@
 [tools]
+uv = "0.13.12"
 hk = "2.11.0"
 "aqua:jdx/jactionlint" = "2.6.0"
 zizmor = "1.31.1"
@@ -10,7 +11,7 @@ postinstall = "hk install --mise"
 run = "find . -name '*.sh' -not -path './.git/*' -exec shellcheck -S warning {} +"
 
 [tasks.validate-plugin]
-run = ["python3 scripts/validate_skill_index.py", "python3 -m unittest discover -s tests"]
+run = ["uv run --locked python scripts/validate_skill_index.py", "uv run --locked python -m unittest discover -s tests"]
 
 [tasks.lint-workflows]
 run = """

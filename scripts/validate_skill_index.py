@@ -8,10 +8,12 @@ import re
 from collections import Counter
 from pathlib import Path
 
+import yaml
+from yaml.nodes import MappingNode, ScalarNode
+
 SLUG = r"[a-z0-9]+(?:-[a-z0-9]+)*"
 SKILL_PATH = re.compile(rf"(?:\./)?({SLUG}/{SLUG})")
 ROW = re.compile(r"^\s*\|\s*\**\[([^\]]+)\]\(([^)]+)\)\**\s*\|")
-NAME = re.compile(r"""^name:\s*(['"]?)([a-z0-9-]+)\1\s*$""")
 
 
 def compare(source, expected, entries, errors):
@@ -64,10 +66,18 @@ def validate(root):
         if not lines or lines[0] != "---" or "---" not in lines[1:]:
             errors.append(f"{path}/SKILL.md: missing YAML frontmatter")
             continue
-        front = lines[1:lines.index("---", 1)]
-        names = [line for line in front if line.startswith("name:")]
-        match = NAME.fullmatch(names[0]) if len(names) == 1 else None
-        if not match or match[2] != file.parent.name:
+        try:
+            frontmatter = yaml.compose("\n".join(lines[1:lines.index("---", 1)]),
+                                       Loader=yaml.SafeLoader)
+        except yaml.YAMLError as error:
+            errors.append(f"{path}/SKILL.md: invalid YAML frontmatter: {error}")
+            continue
+        names = [value for key, value in frontmatter.value
+                 if isinstance(key, ScalarNode) and key.value == "name"
+                 ] if isinstance(frontmatter, MappingNode) else []
+        name = names[0] if len(names) == 1 else None
+        if (not isinstance(name, ScalarNode) or name.tag != "tag:yaml.org,2002:str"
+                or name.value != file.parent.name):
             errors.append(f"{path}/SKILL.md: name must match {file.parent.name}")
 
     manifest_name = ".claude-plugin/plugin.json"
@@ -87,11 +97,13 @@ def validate(root):
 
     for document in ("README.md", "README.zh-CN.md"):
         compare(document, skills, read_index(root, document, None, errors), errors)
-    for category in sorted({path.split("/")[0] for path in skills}):
-        document = f"{category}/README.md"
-        if (root / document).is_file():
-            expected = {path for path in skills if path.startswith(f"{category}/")}
-            compare(document, expected, read_index(root, document, category, errors), errors)
+    for index in sorted(root.glob("*/README.md")):
+        category = index.parent.name
+        if not re.fullmatch(SLUG, category):
+            continue
+        document = index.relative_to(root).as_posix()
+        expected = {path for path in skills if path.startswith(f"{category}/")}
+        compare(document, expected, read_index(root, document, category, errors), errors)
     return errors
 
 

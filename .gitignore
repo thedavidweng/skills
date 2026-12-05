@@ -9,3 +9,5 @@
 
 # Python test artifacts
 __pycache__/
+
+.venv/

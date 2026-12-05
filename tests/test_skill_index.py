@@ -72,6 +72,31 @@ class SkillIndexTest(TestCase):
             "README.zh-CN.md: label 'wrong' does not match wiki/core",
         ])
 
+    def test_yaml_name_can_have_an_inline_comment(self):
+        self.put("wiki/core/SKILL.md", "---\nname: core # canonical\n---\n")
+        self.assertEqual(validate(self.root), [])
+
+    def test_continued_yaml_name_uses_the_decoded_value(self):
+        self.put("wiki/core/SKILL.md", "---\nname: core\n  extra\n---\n")
+        self.assertEqual(validate(self.root), [
+            "wiki/core/SKILL.md: name must match core",
+        ])
+
+    def test_duplicate_yaml_name_is_rejected(self):
+        self.put("wiki/core/SKILL.md", "---\nname: other\nname: core\n---\n")
+        self.assertEqual(validate(self.root), [
+            "wiki/core/SKILL.md: name must match core",
+        ])
+
+    def test_stale_category_index_after_last_skill_removed(self):
+        (self.root / "wiki/core/SKILL.md").unlink()
+        self.manifest()
+        self.put("README.md", "# Empty English index")
+        self.put("README.zh-CN.md", "# Empty Chinese index")
+        self.assertEqual(validate(self.root), [
+            "wiki/README.md: unknown wiki/core",
+        ])
+
     def test_category_index_is_optional(self):
         (self.root / "wiki/README.md").unlink()
         self.assertEqual(validate(self.root), [])
