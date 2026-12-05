@@ -2,13 +2,9 @@
 
 ## Add a skill
 
-Required:
+The [registration check](scripts/validate_skill_index.py) validates the skill path and frontmatter name, the manifest, both root indexes, and existing category indexes. Run `mise run validate-plugin` to check an edit.
 
-- `category/skill-name/SKILL.md`
-- YAML `name` matching the directory, and a `description` in third person that says what the skill does and when to use it ("Use when ..."), with specific trigger terms, under 250 characters
-- A row in `README.md` and `README.zh-CN.md`
-- The path in `.claude-plugin/plugin.json`
-- One line in the category `README.md` when that directory has one
+Write a third-person YAML description that says what the skill does and when to use it ("Use when ..."), with specific trigger terms, under 250 characters.
 
 `SKILL.md` is for the agent. Write the failure and the action. Leave out anything the upstream docs already say, and anything a competent agent already does. A few sentences per fact.
 

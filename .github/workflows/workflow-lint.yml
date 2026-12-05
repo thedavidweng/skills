@@ -25,6 +25,18 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.12"
+          require-checksums: true
+          enable-cache: false
+
+      - name: Validate skill registration
+        run: |
+          uv run --locked python scripts/validate_skill_index.py
+          uv run --locked python -m unittest discover -s tests
+
       - name: jactionlint
         uses: jdx/jactionlint@72c00452809bcca05b8bc12acdcf15dd7a9c1c5e # v2.6.0
         with:
