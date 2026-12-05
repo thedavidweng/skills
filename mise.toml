@@ -10,19 +10,7 @@ postinstall = "hk install --mise"
 run = "find . -name '*.sh' -not -path './.git/*' -exec shellcheck -S warning {} +"
 
 [tasks.validate-plugin]
-run = '''
-python3 - <<'PY'
-import json
-import os
-
-with open(".claude-plugin/plugin.json", "r", encoding="utf-8") as fh:
-    data = json.load(fh)
-for skill_dir in data["skills"]:
-    skill_md = os.path.join(skill_dir, "SKILL.md")
-    if not os.path.isfile(skill_md):
-        raise SystemExit(f"Missing {skill_md}")
-PY
-'''
+run = ["python3 scripts/validate_skill_index.py", "python3 -m unittest discover -s tests"]
 
 [tasks.lint-workflows]
 run = """

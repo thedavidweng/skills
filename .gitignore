@@ -6,3 +6,6 @@
 .trae/
 .scratch/
 
+
+# Python test artifacts
+__pycache__/
