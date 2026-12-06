@@ -2,6 +2,11 @@
 
 > This template defines the format for channel brand guides. Used by youtube-content-ops skill for style-consistent content generation.
 
+## Contents
+
+- [The Format](#the-format)
+- Example: tokens, voice guidance, and the pre-publish checklist
+
 ---
 
 ## The Format

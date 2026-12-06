@@ -2,13 +2,11 @@
 
 ## Add a skill
 
-The [registration check](scripts/validate_skill_index.py) validates the skill path and frontmatter name, the manifest, both root indexes, and existing category indexes. Run `mise run validate-plugin` to check an edit.
+Run `mise run validate-plugin` after editing a skill. The [validator](scripts/validate_skill_index.py) defines the required file format, support-file pointers, UI metadata and catalog parity.
 
-Write a third-person YAML description that says what the skill does and when to use it ("Use when ..."), with specific trigger terms, under 250 characters.
+Write the description in third person with a concrete trigger: say what the skill does and when to use it. `SKILL.md` is for the agent: name the failure and the action, not what the upstream docs or a competent agent already say.
 
-`SKILL.md` is for the agent. Write the failure and the action. Leave out anything the upstream docs already say, and anything a competent agent already does. A few sentences per fact.
-
-No per-skill `README.md`. Add `references/`, `scripts/`, or `assets/` only when the agent cannot act from `SKILL.md` alone. Name every such file in `SKILL.md` with when to read or run it, and start any reference over 100 lines with a Contents list. `agents/openai.yaml` is optional Codex UI metadata and uses the `interface:` schema (see `maintenance/skill-repo-maintenance/references/compression.md`).
+Add support files only when the agent cannot act from `SKILL.md` alone. Say when to read or run each one.
 
 ## Constraints
 
