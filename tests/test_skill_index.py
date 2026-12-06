@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+from subprocess import run
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
@@ -20,6 +21,9 @@ class SkillIndexTest(TestCase):
     def put(self, path, content):
         file = self.root / path
         file.parent.mkdir(parents=True, exist_ok=True)
+        if path.endswith("README.md") or path == "README.zh-CN.md":
+            if content.startswith("| "):
+                content = "| Skill | Description |\n| --- | --- |\n" + content
         file.write_text(content, encoding="utf-8")
 
     def manifest(self, *paths):
@@ -38,7 +42,7 @@ class SkillIndexTest(TestCase):
         ])
 
     def test_duplicate_stale_and_invalid_manifest_entries(self):
-        self.manifest("./wiki/core", "wiki/core", "wiki/gone", "../wiki/core")
+        self.manifest("./wiki/core", "./wiki/core/", "./wiki/gone", "../wiki/core")
         self.assertEqual(validate(self.root), [
             ".claude-plugin/plugin.json: invalid skill path '../wiki/core'",
             ".claude-plugin/plugin.json: unknown wiki/gone",
@@ -47,6 +51,7 @@ class SkillIndexTest(TestCase):
 
     def test_wrong_depth_cannot_hide_an_unlisted_skill(self):
         self.put("wiki/nested/folder/SKILL.md", "---\nname: folder\n---\n")
+        run(["git", "init", "-q", str(self.root)], check=True)
         self.put(".git/private/SKILL.md", "ignore Git metadata")
         self.assertEqual(validate(self.root), [
             "wiki/nested/folder/SKILL.md: invalid skill path",
@@ -167,3 +172,49 @@ class SkillIndexTest(TestCase):
     def test_duplicate_skill_names_across_categories(self):
         self.put("tools/core/SKILL.md", "---\nname: core\ndescription: Sample.\n---\n")
         self.assertIn("duplicate skill name across categories: core", validate(self.root))
+
+    def test_hidden_catalog_rows_do_not_count(self):
+        table = "Skill | Description\n--- | ---\n| [core](wiki/core/) | Notes |\n"
+        for hidden in ("<!--\n" + table + "-->\n", "```md\n" + table + "```\n"):
+            with self.subTest(hidden=hidden):
+                self.put("README.md", hidden)
+                self.assertIn("README.md: missing wiki/core", validate(self.root))
+
+    def test_visible_table_row_can_omit_leading_pipe(self):
+        self.put("README.md", "Skill | Description\n--- | ---\n"
+                 "**[core](wiki/core/)** | Notes\n")
+        self.assertEqual(validate(self.root), [])
+
+    def test_invalid_skill_file_url_is_not_a_directory(self):
+        self.put("README.md", "| [core](wiki/core/SKILL.md/) | Notes |\n")
+        self.assertIn("README.md: invalid skill link wiki/core/SKILL.md/", validate(self.root))
+
+    def test_manifest_path_requires_dot_slash_and_allows_directory_trailing_slash(self):
+        self.manifest("./wiki/core/")
+        self.assertEqual(validate(self.root), [])
+        self.manifest("wiki/core")
+        self.assertIn(".claude-plugin/plugin.json: invalid skill path 'wiki/core'", validate(self.root))
+
+    def test_support_files_follow_git_ignore_policy(self):
+        run(["git", "init", "-q", str(self.root)], check=True)
+        self.put(".gitignore", ".DS_Store\n")
+        ignored = "wiki/core/references/nested/.DS_Store"
+        self.put(ignored, "generated local metadata")
+        self.assertEqual(validate(self.root), [])
+        self.put("wiki/core/references/new.md", "# New reference")
+        self.assertIn("wiki/core/SKILL.md: missing pointer to references/new.md", validate(self.root))
+        run(["git", "-C", str(self.root), "add", "-f", ignored], check=True)
+        self.assertIn("wiki/core/SKILL.md: missing pointer to references/nested/.DS_Store",
+                      validate(self.root))
+
+    def test_staged_support_child_is_not_read_through_replaced_parent(self):
+        run(["git", "init", "-q", str(self.root)], check=True)
+        self.put("wiki/core/references/nested/guide.md", "# Reference")
+        directory = self.root / "wiki/core/references/nested"
+        run(["git", "-C", str(self.root), "add", "wiki/core/references/nested"], check=True)
+        directory.rename(self.root / "moved")
+        # Reading this Markdown through a symlink would otherwise raise UnicodeDecodeError.
+        (self.root / "moved/guide.md").write_bytes(b"\xff")
+        directory.symlink_to(self.root / "moved", target_is_directory=True)
+        self.assertIn("wiki/core/references/nested: support paths must not be symlinks",
+                      validate(self.root))

@@ -5,20 +5,25 @@ import argparse
 import json
 import os
 import re
+import subprocess
 from collections import Counter
 from pathlib import Path
 
 import yaml
+from markdown_it import MarkdownIt
+from markdown_it.tree import SyntaxTreeNode
 from yaml.nodes import MappingNode, ScalarNode
 
 SLUG = r"[a-z0-9]+(?:-[a-z0-9]+)*"
-SKILL_PATH = re.compile(rf"(?:\./)?({SLUG}/{SLUG})")
+SKILL_PATH = re.compile(rf"{SLUG}/{SLUG}")
+MANIFEST_PATH = re.compile(rf"\./({SLUG}/{SLUG})/?")
+CATALOG_LINK = re.compile(rf"(?:\./)?({SLUG}(?:/{SLUG})?)(?:/SKILL\.md|/)?")
+MARKDOWN = MarkdownIt("commonmark").enable("table")
 STR = "tag:yaml.org,2002:str"
 FIELD_NAMES = {"name", "description"}
 INTERFACE_NAMES = {"display_name", "short_description", "default_prompt"}
 CONTENTS = re.compile(r"^ {0,3}#{1,6} (?:Table of )?Contents(?: +#*)? *$", re.I)
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
-ROW = re.compile(r"^\s*\|\s*\**\[([^\]]+)\]\(([^)]+)\)\**\s*\|")
 
 
 def compare(source, expected, entries, errors):
@@ -34,15 +39,22 @@ def compare(source, expected, entries, errors):
 
 def read_index(root, document, category, errors):
     entries = []
-    for line in (root / document).read_text(encoding="utf-8").splitlines():
-        match = ROW.match(line)
-        if not match:
+    content = (root / document).read_text(encoding="utf-8")
+    tree = SyntaxTreeNode(MARKDOWN.parse(content))
+    for row in tree.walk():
+        if row.type != "tr" or not row.children or row.children[0].type != "td":
             continue
-        label, target = match.groups()
-        target = target.removeprefix("./").removesuffix("/").removesuffix("/SKILL.md")
-        path = f"{category}/{target}" if category else target
-        if not SKILL_PATH.fullmatch(path):
-            errors.append(f"{document}: invalid skill link {match[2]}")
+        links = [node for node in row.children[0].walk() if node.type == "link"]
+        if len(links) != 1:
+            continue
+        link = links[0]
+        label = "".join(node.content for node in link.walk() if node.type in {"text", "code_inline"})
+        target = link.attrs["href"]
+        match = CATALOG_LINK.fullmatch(target)
+        skill = match[1] if match else ""
+        path = f"{category}/{skill}" if category else skill
+        if not match or not SKILL_PATH.fullmatch(path):
+            errors.append(f"{document}: invalid skill link {target}")
             continue
         if label != path.rsplit("/", 1)[-1]:
             errors.append(f"{document}: label {label!r} does not match {path}")
@@ -138,31 +150,53 @@ def starts_with_contents(lines):
     return False
 
 
+def support_files(directory, root):
+    roots = [directory / kind for kind in ("assets", "references", "scripts")]
+    # Include tracked and new project files, but not ignored local artifacts.
+    if (root / ".git").exists():
+        paths = [path.relative_to(root).as_posix() for path in roots]
+        listing = subprocess.check_output(
+            ["git", "-C", root, "ls-files", "-z", "--cached", "--others",
+             "--exclude-standard", "--", *paths]
+        )
+        yield from sorted({root / os.fsdecode(path) for path in listing.split(b"\0") if path})
+    else:
+        for support in roots:
+            if not support.is_symlink():
+                yield from sorted(support.rglob("*"))
+
+
 def validate_support(directory, root, body, errors):
     document = (directory / "SKILL.md").relative_to(root).as_posix()
     readme = directory / "README.md"
     if readme.exists() or readme.is_symlink():
         errors.append(f"{readme.relative_to(root)}: move documentation to the category index or references")
+    symlinks = set()
     for kind in ("assets", "references", "scripts"):
         support = directory / kind
         if support.is_symlink():
-            errors.append(f"{support.relative_to(root)}: support paths must not be symlinks")
+            symlinks.add(support)
+    for file in support_files(directory, root):
+        # A tracked child can remain in the index after its directory is replaced
+        # by a symlink in the worktree. Never read through such a directory.
+        inside_skill = [path for path in (file, *file.parents) if directory in path.parents]
+        link = next((path for path in reversed(inside_skill) if path.is_symlink()), None)
+        if link is not None:
+            symlinks.add(link)
             continue
-        for file in sorted(support.rglob("*")):
-            if file.is_symlink():
-                errors.append(f"{file.relative_to(root)}: support paths must not be symlinks")
-                continue
-            if not file.is_file():
-                continue
-            path = file.relative_to(directory).as_posix()
-            mention = rf"(?<![\w./-])(?:\./)?{re.escape(path)}(?![\w/-]|\.[\w.-])"
-            if not re.search(mention, body):
-                errors.append(f"{document}: missing pointer to {path}")
-            # Code and binary assets don't need a Markdown contents list.
-            if kind == "references" and file.suffix.lower() == ".md":
-                lines = file.read_text(encoding="utf-8").splitlines()
-                if len(lines) > 100 and not starts_with_contents(lines):
-                    errors.append(f"{file.relative_to(root)}: start long Markdown references with a Contents list")
+        if not file.is_file():
+            continue
+        path = file.relative_to(directory).as_posix()
+        mention = rf"(?<![\w./-])(?:\./)?{re.escape(path)}(?![\w/-]|\.[\w.-])"
+        if not re.search(mention, body):
+            errors.append(f"{document}: missing pointer to {path}")
+        # Code and binary assets don't need a Markdown contents list.
+        if path.startswith("references/") and file.suffix.lower() == ".md":
+            lines = file.read_text(encoding="utf-8").splitlines()
+            if len(lines) > 100 and not starts_with_contents(lines):
+                errors.append(f"{file.relative_to(root)}: start long Markdown references with a Contents list")
+    for link in sorted(symlinks):
+        errors.append(f"{link.relative_to(root)}: support paths must not be symlinks")
 
 
 def validate(root):
@@ -202,7 +236,7 @@ def validate(root):
         errors.append(f"{manifest_name}: skills must be a list")
     else:
         for entry in listed:
-            match = SKILL_PATH.fullmatch(entry) if isinstance(entry, str) else None
+            match = MANIFEST_PATH.fullmatch(entry) if isinstance(entry, str) else None
             if not match:
                 errors.append(f"{manifest_name}: invalid skill path {entry!r}")
             else:
@@ -227,7 +261,7 @@ def main():
     args = parser.parse_args()
     try:
         errors = validate(args.root)
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"{error}\n")
     for problem in errors:
         print(problem)
