@@ -8,21 +8,14 @@ Use this reference for ambiguous docs.
 | --- | --- |
 | completed plan, phase checklist, checkpoint, handoff, pause/resume | delete |
 | future feature, backlog item, TODO roadmap | move to issue tracker, then delete or trim |
-| agent instruction, prompt, owner/status metadata | delete or rewrite for humans |
+| agent instruction or prompt | verify current use and replace tested rules first; do not remove based on a keyword hit |
+| temporary owner/status metadata | delete or rewrite for humans |
 | duplicate implementation explanation | delete; code carries the detail |
 | useful setup, operations, deploy, troubleshooting, usage info | keep and tighten |
 | stable API, event, command, schema, payload, env var | keep as contract |
 | release-level history | keep in changelog |
 
-## Stale language patterns
-
-Treat these as cleanup signals:
-
-- `phase 1`, `phase 2`, `milestone`, `implementation plan`, `migration plan`
-- `will be added`, `will add`, `planned`, `future work`, `roadmap`, `backlog`
-- `owner`, `status`, `assigned to`, `next steps`, `remaining work`
-- `agent`, `handoff`, `resume`, `checkpoint`, `pause-and-resume`
-- `completed`, `done`, `shipped` inside reference docs
+A scanner hit is a review lead, not evidence that a document is stale. Check the current implementation, tests, and inbound links before changing it.
 
 ## Current-state reference test
 
