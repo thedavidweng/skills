@@ -21,8 +21,14 @@ class StaleDocsAuditTests(unittest.TestCase):
         self.repo.mkdir()
         self.git("init", "-q")
 
+    def env(self, **extra):
+        clean = {key: value for key, value in os.environ.items()
+                 if key not in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR")}
+        return {**clean, **extra}
+
     def git(self, *args):
-        subprocess.run(["git", "-C", str(self.repo), *args], check=True, capture_output=True)
+        subprocess.run(["git", "-C", str(self.repo), *args], check=True, capture_output=True,
+                       env=self.env())
 
     def put(self, name, data):
         path = self.repo / name
@@ -33,7 +39,7 @@ class StaleDocsAuditTests(unittest.TestCase):
     def run_audit(self, *args, maximum="80", cwd=None):
         return subprocess.run(
             ["bash", str(SCRIPT), ".", *args], cwd=cwd or self.repo,
-            env={**os.environ, "MAX_HITS": maximum}, capture_output=True, text=True,
+            env=self.env(MAX_HITS=maximum), capture_output=True, text=True,
         )
 
     def test_inventories_bytes_and_nul_safe_paths_from_repo_root(self):

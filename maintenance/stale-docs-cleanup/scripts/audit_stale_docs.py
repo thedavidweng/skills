@@ -26,8 +26,17 @@ CONTRACT_JOURNEY = re.compile(
 )
 
 
+GIT_LOCATION_VARS = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR",
+                     "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_PREFIX")
+
+
+def git_env():
+    return {key: value for key, value in os.environ.items() if key not in GIT_LOCATION_VARS}
+
+
 def git(repo, *args, codes=(0,)):
-    result = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, check=False)
+    result = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, check=False,
+                            env=git_env())
     if result.returncode not in codes:
         raise ValueError(f"git {args[0]} failed")
     return result.stdout
