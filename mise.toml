@@ -1,7 +1,7 @@
 [tools]
 uv = "0.13.12"
 hk = "2.11.0"
-"aqua:jdx/jactionlint" = "2.6.0"
+"github:jdx/arbitre" = "3.1.0"
 zizmor = "1.31.1"
 
 [hooks]
@@ -15,7 +15,7 @@ run = ["uv run --locked python scripts/validate_skill_index.py", "uv run --locke
 
 [tasks.lint-workflows]
 run = """
-jactionlint --profile default .github/workflows/*.yml
+arbitre --profile default .github/workflows/*.yml
 zizmor --no-online-audits .github/workflows
 """
 
