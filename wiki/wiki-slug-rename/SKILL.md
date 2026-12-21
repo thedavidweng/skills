@@ -3,6 +3,8 @@ name: wiki-slug-rename
 description: 'Renames wiki page slugs and updates every link, source file, and index entry. Use when asked to rename or normalize wiki page names.'
 ---
 
+The repo's own instructions and schema win over this skill: substitute their directories and link format below and in the script template.
+
 1. `mv wiki/{section}/{old}.md wiki/{section}/{new}.md`.
 2. Rename embedded source files too: `find sources/ -name "*{old}*"` (chats/exports also hide slugs).
 3. Replace `[[old]]` / `[[old|Text]]` / embedded media refs vault-wide.
