@@ -1,7 +1,9 @@
 ---
 name: wiki-sources
-description: 'Files, ingests, and protects wiki source documents under sources/. Use when storing or ingesting a document into the wiki or auditing Sources sections.'
+description: 'Files, ingests, and protects wiki source documents. Use when storing or ingesting a document into the wiki or auditing Sources sections.'
 ---
+
+The repo's own instructions and schema win over this skill: substitute their source directories, frontmatter, and link format below.
 
 Two tiers: `inbox/` (temporary, deleted after distillation) vs `sources/` (permanent).
 

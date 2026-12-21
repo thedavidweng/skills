@@ -3,6 +3,8 @@ name: wiki-vcf-import
 description: 'Imports VCF contacts into wiki people pages, handling Chinese name order, masked phones, and duplicates. Use when importing a .vcf file into the wiki.'
 ---
 
+The repo's own instructions and schema win over this skill: substitute their page template and link format below.
+
 Parse with regex (`FN:`/`EMAIL`/`TEL`). **VCF order is `given surname`; wiki is `surname-givenname`** (`zhang-san`) — build a both-orders lookup. Single-char surname? Verify reading (卜 bu/jia, 吕 lyu), never trust pypinyin blindly.
 
 **Phone masking:** sandbox may display `****` while the file is complete — hex-dump (`xxd`) to confirm, never write masked numbers (`grep -c '\*\*\*\*' wiki/people/*.md` must be 0).
