@@ -1,0 +1,4 @@
+interface:
+  display_name: "Wiki Chat Import"
+  short_description: "Turn chat exports into wiki facts and people pages"
+  default_prompt: "Use $wiki-chat-import to absorb these exported conversations into the wiki."
