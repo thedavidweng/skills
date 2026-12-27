@@ -30,6 +30,26 @@ winget install yutu
    ```
 6. A `token.json` will be generated upon success.
 
+### Several channels on one Google account
+
+A token belongs to the one identity picked on the consent screen, so `--for mine` only ever returns that channel. `--for managedByMe` does not list your Brand Accounts; without YouTube content partner access it fails with `403 Access forbidden`.
+
+Authorize once per channel, pick that channel on the consent screen, and keep each token in its own file:
+
+```bash
+yutu auth --credential client_secret.json --cacheToken main.token.json
+yutu auth --credential client_secret.json --cacheToken brand.token.json
+```
+
+Select the channel once for the whole session, so later commands cannot fall back to the default token, and confirm it before any write:
+
+```bash
+export YUTU_CACHE_TOKEN=brand.token.json
+yutu channel list --for mine
+```
+
+If your shell does not persist between commands, prefix every `yutu` command with the variable instead.
+
 ## Option B: Read-Only Mode (youtube-transcript-api)
 
 For users who only have editor permissions or don't want to set up OAuth.
@@ -62,10 +82,10 @@ python3 -c "from youtube_transcript_api import YouTubeTranscriptApi; print('avai
 
 ## Mid-Session Auth Expiry
 
-If `yutu` commands start failing with auth errors mid-session (token expired, `401`, `403`), **do not fall back to web scraping or other workarounds.** Stop the task, report the error, and ask the user to re-authenticate:
+If `yutu` commands start failing with auth errors mid-session (token expired, `401`, `403`), **do not fall back to web scraping or other workarounds.** Stop the task, report the error, and ask the user to re-authenticate, writing to the token file of the channel that failed:
 
 ```bash
-yutu auth --credential client_secret.json
+yutu auth --credential client_secret.json --cacheToken brand.token.json
 ```
 
 Resume only after the user confirms re-authentication succeeded.
