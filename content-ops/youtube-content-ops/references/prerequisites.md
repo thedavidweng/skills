@@ -41,11 +41,14 @@ yutu auth --credential client_secret.json --cacheToken main.token.json
 yutu auth --credential client_secret.json --cacheToken brand.token.json
 ```
 
-Select the channel per command, and confirm which one you are on before any write:
+Select the channel once for the whole session, so later commands cannot fall back to the default token, and confirm it before any write:
 
 ```bash
-YUTU_CACHE_TOKEN=brand.token.json yutu channel list --for mine
+export YUTU_CACHE_TOKEN=brand.token.json
+yutu channel list --for mine
 ```
+
+If your shell does not persist between commands, prefix every `yutu` command with the variable instead.
 
 ## Option B: Read-Only Mode (youtube-transcript-api)
 
@@ -82,7 +85,7 @@ python3 -c "from youtube_transcript_api import YouTubeTranscriptApi; print('avai
 If `yutu` commands start failing with auth errors mid-session (token expired, `401`, `403`), **do not fall back to web scraping or other workarounds.** Stop the task, report the error, and ask the user to re-authenticate:
 
 ```bash
-yutu auth --credential client_secret.json
+yutu auth --credential client_secret.json --cacheToken "${YUTU_CACHE_TOKEN:-youtube.token.json}"
 ```
 
 Resume only after the user confirms re-authentication succeeded.
