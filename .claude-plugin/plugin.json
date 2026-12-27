@@ -17,6 +17,7 @@
     "./wiki/wiki-quartz-publish",
     "./wiki/wiki-slug-rename",
     "./wiki/wiki-vcf-import",
+    "./wiki/wiki-chat-import",
     "./wiki/wiki-linking",
     "./wiki/wiki-sources"
   ]

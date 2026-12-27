@@ -37,6 +37,7 @@ npx skills add thedavidweng/skills --all
 | **[wiki-slug-rename](wiki/wiki-slug-rename/)** | 重命名页面 slug，同时保持全库链接有效。 |
 | **[wiki-sources](wiki/wiki-sources/)** | Source 层：内联还是存文件、摄入证书合同、保护 `## Sources` 区块。 |
 | **[wiki-vcf-import](wiki/wiki-vcf-import/)** | 将 VCF 联系人导入 `wiki/people/` 页面。处理中文姓名反转和号码脱敏。 |
+| **[wiki-chat-import](wiki/wiki-chat-import/)** | 将 iMessage、WhatsApp、Instagram 和 Facebook 导出的聊天记录整理成人物页面上带日期的事实，区分已发生的事件和提议。 |
 | **[wiki-quartz-publish](wiki/wiki-quartz-publish/)** | 将 Wiki 发布为私有 Quartz 站点。强烈建议使用 Cloudflare Access / Zero Trust。 |
 
 ### Content Operations

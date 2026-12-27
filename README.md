@@ -37,6 +37,7 @@ Build and maintain a compounding knowledge base from your notes, messages, and d
 | **[wiki-slug-rename](wiki/wiki-slug-rename/)** | Rename page slugs without breaking links across the vault. |
 | **[wiki-sources](wiki/wiki-sources/)** | Source layer: inline vs file, ingest certificates/contracts, protect `## Sources` sections. |
 | **[wiki-vcf-import](wiki/wiki-vcf-import/)** | Import VCF contacts into `wiki/people/` pages. Handles Chinese name reversal and phone masking. |
+| **[wiki-chat-import](wiki/wiki-chat-import/)** | Turn iMessage, WhatsApp, Instagram, and Facebook exports into dated facts on people pages. Separates confirmed events from proposals. |
 | **[wiki-quartz-publish](wiki/wiki-quartz-publish/)** | Publish your wiki as a private Quartz site. Strongly recommends Cloudflare Access / Zero Trust. |
 
 ### Content Operations
