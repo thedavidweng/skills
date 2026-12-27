@@ -16,4 +16,11 @@ Repeat `--item`/`--quantity`/`--rate` once per line item. `--import file.json` t
 
 **Pin `--id`, `--date`, `--due`.** They default to today's date, so an unpinned command regenerates a different invoice. **Always pass `--from`/`--to`**: the defaults are placeholder company names. The CLI reads no environment variables.
 
-**Don't:** floats in `--quantity` (the tool fails with `strconv.Atoi`; scale first: `qty×10^d` as an int, `rate/10^d`, then check the total); percentages for tax/discount (use decimals, `0.05`); separate payment sections (embed in `--note`, since per-client payment details differ).
+**Fractional quantity:** bill the whole units at the agreed rate, then add the rest as its own line with quantity 1. 5.95 h at $30:
+
+```bash
+--item "Work (5h)" --quantity 5 --rate 30 \
+--item "Work - remaining 0.95h" --quantity 1 --rate 28.50   # 0.95 × 30; total $178.50
+```
+
+**Don't:** floats in `--quantity` (the tool fails with `strconv.Atoi`), or a scaled quantity such as `595 × 0.30`, which hides the agreed rate; commas in `--item` (each part becomes its own line); percentages for tax/discount (use decimals, `0.05`); separate payment sections (embed in `--note`, since per-client payment details differ).

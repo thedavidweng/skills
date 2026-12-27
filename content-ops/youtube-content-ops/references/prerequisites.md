@@ -30,6 +30,23 @@ winget install yutu
    ```
 6. A `token.json` will be generated upon success.
 
+### Several channels on one Google account
+
+A token belongs to the one identity picked on the consent screen, so `--for mine` only ever returns that channel. `--for managedByMe` does not list your Brand Accounts; without YouTube content partner access it fails with `403 Access forbidden`.
+
+Authorize once per channel, pick that channel on the consent screen, and keep each token in its own file:
+
+```bash
+yutu auth --credential client_secret.json --cacheToken main.token.json
+yutu auth --credential client_secret.json --cacheToken brand.token.json
+```
+
+Select the channel per command, and confirm which one you are on before any write:
+
+```bash
+YUTU_CACHE_TOKEN=brand.token.json yutu channel list --for mine
+```
+
 ## Option B: Read-Only Mode (youtube-transcript-api)
 
 For users who only have editor permissions or don't want to set up OAuth.
