@@ -16,7 +16,7 @@ Repeat `--item`/`--quantity`/`--rate` once per line item. `--import file.json` t
 
 **Pin `--id`, `--date`, `--due`.** They default to today's date, so an unpinned command regenerates a different invoice. **Always pass `--from`/`--to`**: the defaults are placeholder company names. The CLI reads no environment variables.
 
-**Fractional quantity:** add up all units billed at one rate, bill the whole units at that rate, then add the rest as its own line with quantity 1. 5.95 h at $30:
+**Fractional quantity:** for each piece of work, bill the whole units at the agreed rate, then add the rest as its own line with quantity 1. 5.95 h at $30:
 
 ```bash
 --item "Work (5h)" --quantity 5 --rate 30 \

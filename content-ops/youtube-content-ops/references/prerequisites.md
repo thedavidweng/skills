@@ -82,10 +82,10 @@ python3 -c "from youtube_transcript_api import YouTubeTranscriptApi; print('avai
 
 ## Mid-Session Auth Expiry
 
-If `yutu` commands start failing with auth errors mid-session (token expired, `401`, `403`), **do not fall back to web scraping or other workarounds.** Stop the task, report the error, and ask the user to re-authenticate:
+If `yutu` commands start failing with auth errors mid-session (token expired, `401`, `403`), **do not fall back to web scraping or other workarounds.** Stop the task, report the error, and ask the user to re-authenticate, writing to the token file of the channel that failed:
 
 ```bash
-yutu auth --credential client_secret.json --cacheToken "${YUTU_CACHE_TOKEN:-youtube.token.json}"
+yutu auth --credential client_secret.json --cacheToken brand.token.json
 ```
 
 Resume only after the user confirms re-authentication succeeded.
