@@ -1,8 +1,8 @@
 [tools]
-uv = "0.13.12"
-hk = "2.11.0"
-"github:jdx/arbitre" = "3.1.0"
-zizmor = "1.31.1"
+uv = "latest"
+hk = "2"
+"github:jdx/arbitre" = "3"
+zizmor = "1"
 
 [hooks]
 postinstall = "hk install --mise"
